@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon rapport de fin de mission — Mission Striper — 2MRC</title>
+<style>
+:root{--noir:#111;--rouge:#e4002b;--vert:#12a150;--or:#f5b700;--titre:"Arial Black","Helvetica Neue",Impact,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#ececec;color:#1a1a1a;line-height:1.5;font-size:16px}
+body.easy{font-size:19px;line-height:1.85;letter-spacing:.03em}
+header{background:#111;color:#fff;box-shadow:0 3px 0 var(--rouge)}
+.stripes{height:8px;background:repeating-linear-gradient(90deg,#111 0 16px,#fff 16px 32px);animation:d 6s linear infinite}
+@keyframes d{to{background-position:64px 0}}
+.top{display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;flex-wrap:wrap}
+h1,h2{font-family:var(--titre);text-transform:uppercase;margin:.3em 0;line-height:1.15}
+h1{font-size:1.15rem}h2{font-size:1.05rem}
+main{max-width:980px;margin:0 auto;padding:1rem .8rem 3rem}
+.card{background:#fff;border-radius:14px;padding:1rem;margin:.9rem 0;border:1px solid #ddd;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.grid{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+label.f{display:block;font-weight:700;margin:.3rem 0 .15rem}
+input[type=text],textarea{width:100%;font:inherit;padding:.5rem .6rem;border:2px solid #c9c9c9;border-radius:10px;min-height:44px}
+textarea{min-height:70px}
+input[readonly]{background:#f3f3f3}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #d5d5d5;padding:.35rem .45rem;text-align:left;vertical-align:top;font-size:.92rem}
+th{background:#111;color:#fff}
+.tw{overflow-x:auto}
+.btn{display:inline-flex;align-items:center;gap:.4rem;border:0;border-radius:12px;padding:.65rem 1rem;font-weight:800;min-height:46px;background:#111;color:#fff;box-shadow:0 4px 0 #000;cursor:pointer;font:inherit;font-weight:800}
+.btn.red{background:var(--rouge);box-shadow:0 4px 0 #b00020}.btn.green{background:var(--vert);box-shadow:0 4px 0 #0a6b35}
+.btn.ghost{background:#fff;color:#111;border:2px solid #111}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.cpro{display:inline-block;min-width:42px;text-align:center;font-weight:900;border-radius:8px;padding:.1rem .45rem;color:#fff}
+.cpro.TI{background:#d62828}.cpro.I{background:#f77f00}.cpro.S{background:#2a9d8f}.cpro.TS{background:#1b7f3b}.cpro.NE{background:#888}
+.smileys{display:flex;gap:.3rem;flex-wrap:wrap}
+.smileys label{border:2px solid #ccc;border-radius:10px;padding:.2rem .45rem;cursor:pointer;font-size:.85rem;background:#fff}
+.smileys label:has(input:checked){border-color:#111;background:#fff3c4}
+.smileys input{position:absolute;opacity:0}
+.msg{border-radius:12px;padding:.7rem .9rem;margin:.6rem 0;font-weight:700}
+.msg.info{background:#fff4d6;border:2px solid var(--or)}.msg.good{background:#e6f7ed;border:2px solid var(--vert)}.msg.bad{background:#ffecee;border:2px solid var(--rouge)}
+.chip{display:inline-block;padding:.15rem .55rem;border-radius:999px;font-weight:800;color:#fff}
+.chip.D{background:#12a150}.chip.I{background:#1f6feb}.chip.E{background:#e4002b}
+footer{text-align:center;font-size:.8rem;color:#555;padding:1rem}
+</style>
+</head>
+<body>
+<header><div class="stripes"></div><div class="top"><h1>📄 Mon rapport de fin de mission — Mission Striper</h1><span style="flex:1"></span>
+<button class="btn ghost" data-act="easy" style="min-height:38px;padding:.3rem .6rem">Aa</button></div></header>
+<main>
+<div id="importMsg"></div>
+
+<div class="card"><h2>1. Identification</h2>
+ <div class="grid">
+  <div><label class="f" for="bNom">Nom</label><input type="text" id="bNom"></div>
+  <div><label class="f" for="bPrenom">Prénom</label><input type="text" id="bPrenom"></div>
+  <div><label class="f" for="bClasse">Classe</label><input type="text" id="bClasse"></div>
+  <div><label class="f" for="bDate">Date</label><input type="text" id="bDate" readonly></div>
+ </div>
+ <p>Parcours : <span id="bParcours"></span> (parcours unique de la classe, non modifiable)</p>
+</div>
+
+<div class="card"><h2>2. Mes missions</h2><div class="tw"><table id="tMissions"></table></div></div>
+
+<div class="card"><h2>3. Mes compétences</h2>
+ <p style="font-size:.9rem">Règle : moyenne des points des missions liées (missions pas faites exclues) + la note de l’oral pour les compétences évaluées à l’oral, × 2, arrondie au demi-point. Tous les élèves font le même parcours Expert : pas d’ajustement. Aucune donnée : NE.</p>
+ <div class="tw"><table id="tComp"></table></div></div>
+
+<div class="card"><h2>4. Ma note</h2><div id="bScore"></div></div>
+
+<div class="card"><h2>5. Mon PDF et l’envoi</h2>
+ <div class="row"><button class="btn red" data-act="pdf">📥 Générer mon PDF</button><button class="btn green" data-act="send">📤 Envoyer à mon prof</button>
+ <button class="btn ghost" data-act="clear">🗑️ Effacer mes réponses</button></div>
+ <div id="sendMsg"></div>
+ <p style="font-size:.85rem">Tes réponses sont gardées en brouillon sur cet appareil. Aucune donnée n’est envoyée ailleurs que sur le Nuage de ton professeur.</p>
+</div>
+</main>
+<footer>Mission Striper — rapport de fin de mission — <b id="ver"></b></footer>
+
+<script>
+/* ====== LIEN DE DÉPÔT — CLASSE 2MRC (à remplacer par le lien Nuage « Dépôt de fichier » de CETTE classe) ====== */
+const LIEN_DEPOT = "https://nuage15.apps.education.fr/index.php/s/QjsaLCPkK8nWRxs";
+const CLASSE   = "2MRC";
+const LYCEE    = "LP Marie Marvingt, Tomblaine";
+const PROF     = "Mme Isabelle LEGER";
+const SCENARIO = "FOOTLOCKER";
+/* ============================================================================================================ */
+const VERSION="1.1", DATE_VERSION="01/12/2026";
+const CARNET_KEY="FOOTLOCKER_2MRC_carnet", BILAN_KEY="FOOTLOCKER_2MRC_bilan";
+const D={"META": {"scenario": "FOOTLOCKER", "titre": "Mission Striper — 48 h pour décrocher ton maillot", "classe": "2MRC", "lycee": "LP Marie Marvingt, Tomblaine", "prof": "Mme Isabelle LEGER", "diplome": "Seconde professionnelle — famille des métiers de la relation client", "bloc": "Compétences communes de seconde (famille des métiers de la relation client)", "enseigne": "Foot Locker Nancy — 39, rue Saint-Jean, 54000 Nancy", "version": "1.1", "date_version": "01/12/2026", "lien_depot": "https://nuage15.apps.education.fr/index.php/s/QjsaLCPkK8nWRxs", "parcours": "Parcours unique 🔴 Expert (mêmes exercices pour tous, sans aides, sans correction visible)", "volume": "4 séances de 2 h"}, "COMPETENCES": [{"id": "C1", "label": "Intégrer la relation client dans un cadre « omnicanal »", "subs": ["Prendre contact", "Identifier le besoin", "Identifier le client et ses caractéristiques", "Proposer une solution adaptée au parcours client"], "missions": ["M1.1", "M1.2", "M1.3"], "oral": true}, {"id": "C2", "label": "Assurer le suivi de la relation client", "subs": ["Gérer le suivi de la demande", "Satisfaire le client", "Fidéliser le client"], "missions": ["M2.1", "M2.2", "M2.3"], "oral": true}, {"id": "C3", "label": "Collecter et exploiter l’information dans le cadre de la relation client", "subs": ["Assurer la veille informationnelle et commerciale", "Traiter et exploiter l’information", "Diffuser l’information"], "missions": ["M3.1", "M3.2", "M3.3"], "oral": false}], "GRADES": [{"min": 0, "nom": "Rookie", "emoji": "🥾"}, {"min": 2, "nom": "Striper stagiaire", "emoji": "🦓"}, {"min": 4, "nom": "Striper confirmé·e", "emoji": "🏀"}, {"min": 6, "nom": "Capitaine du terrain", "emoji": "🏆"}, {"min": 9, "nom": "MVP du magasin", "emoji": "👑"}], "DEFIS": [], "POLES": [{"id": 1, "nom": "Pôle 1 — Le Terrain", "emoji": "🏟️", "badge": "Badge Terrain", "mentor": "Inès", "mentor_role": "Striper confirmée, spécialiste de l’accueil et de la vente (personnage fictif)", "mentor_emoji": "👩🏽‍🦱", "comp": "C1"}, {"id": 2, "nom": "Pôle 2 — Le Service après-match", "emoji": "🩹", "badge": "Badge Après-match", "mentor": "Malik", "mentor_role": "responsable du service client du magasin (personnage fictif)", "mentor_emoji": "🧔🏾", "comp": "C2"}, {"id": 3, "nom": "Pôle 3 — Le Vestiaire data", "emoji": "📊", "badge": "Badge Vestiaire", "mentor": "Sarah", "mentor_role": "adjointe du manager, chargée des chiffres et de l’info (personnage fictif)", "mentor_emoji": "👩🏻‍💼", "comp": "C3"}], "MISSIONS": [{"id": "M1.1", "titre": "Premier coup de sifflet", "comp": "C1", "pole": 1, "fragment": "La semelle"}, {"id": "M1.2", "titre": "Scanne le client", "comp": "C1", "pole": 1, "fragment": "L’empeigne"}, {"id": "M1.3", "titre": "La paire parfaite", "comp": "C1", "pole": 1, "fragment": "Les lacets"}, {"id": "M2.1", "titre": "Où est mon colis ?", "comp": "C2", "pole": 2, "fragment": "La languette"}, {"id": "M2.2", "titre": "Carton jaune : la réclamation", "comp": "C2", "pole": 2, "fragment": "Les œillets"}, {"id": "M2.3", "titre": "Rejoins l’équipe FLX", "comp": "C2", "pole": 2, "fragment": "Le contrefort"}, {"id": "M3.1", "titre": "Scout de la concurrence", "comp": "C3", "pole": 3, "fragment": "La doublure"}, {"id": "M3.2", "titre": "Le tableau des scores", "comp": "C3", "pole": 3, "fragment": "Le talon"}, {"id": "M3.3", "titre": "Le brief du vestiaire", "comp": "C3", "pole": 3, "fragment": "La boîte"}], "FINALE": {"titre": "Le grand match — l’oral du Striper"}};
+const LIBS={jspdf:["https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js","https://unpkg.com/jspdf@4.2.1/dist/jspdf.umd.min.js"],
+            autotable:["https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js","https://unpkg.com/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js"]};
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let C=null, B={nom:"",prenom:"",classe:CLASSE,auto:{},fait:{},comment:{}};
+
+function r05(x){return Math.round(x*2)/2;}
+function cproCode(n){ if(n==null||isNaN(n)) return "NE"; if(n<10) return "TI"; if(n<=13) return "I"; if(n<=15.5) return "S"; return "TS"; }
+
+function fr(x){ return x==null?"—":String(x).replace(".",","); }
+function statut(st){ if(!st||!st.att) return "x"; return st.validated?"v":"c"; }
+const STAT={v:["✅","Validée"],c:["🟠","Commencée, non validée"],x:["❌","Pas faite"]};
+
+function calcComp(c){
+  const pts=[]; const det=[];
+  c.missions.forEach(mid=>{ const st=C&&C.missions&&C.missions[mid]; if(st&&st.att>0){ pts.push(st.best); det.push(mid+" : "+fr(st.best)+"/10"); } else det.push(mid+" : pas faite"); });
+  if(c.oral){ const n=C&&C.finale&&C.finale.note; if(n!=null){ pts.push(Number(n)); det.push("Oral : "+fr(n)+"/10"); } else det.push("Oral : —"); }
+  if(!pts.length) return {det, brut:null, note:null, code:"NE", adj:""};
+  const note=r05(pts.reduce((a,b)=>a+b,0)/pts.length*2);
+  return {det, brut:note, note, code:cproCode(note), adj:"aucun (parcours unique)"};
+}
+function total(){ let t=0; if(!C) return 0; D.MISSIONS.forEach(m=>{const st=C.missions[m.id]; if(st) t+=st.best||0;}); if(C.finale&&C.finale.note!=null) t+=Number(C.finale.note); return r05(t); }
+function nbDone(){ return C? D.MISSIONS.filter(m=>C.missions[m.id]&&C.missions[m.id].att>0).length : 0; }
+function note20(){ return r05(total()/5); }   // 9 missions /10 + oral /10 = 100 points -> /20
+function frag(mid){ const st=C&&C.missions[mid]; return st&&st.validated ? "obtenu" : "-"; }
+
+function saveDraft(){ B.nom=$("#bNom").value; B.prenom=$("#bPrenom").value; B.classe=$("#bClasse").value; try{localStorage.setItem(BILAN_KEY,JSON.stringify(B));}catch(e){} }
+function loadAll(){
+  try{ const t=localStorage.getItem(CARNET_KEY); if(t) C=JSON.parse(t); }catch(e){ C=null; }
+  try{ const t=localStorage.getItem(BILAN_KEY); if(t) B=Object.assign(B,JSON.parse(t)); }catch(e){}
+  if(C){ if(!B.nom) B.nom=C.nom||""; if(!B.prenom) B.prenom=C.prenom||""; if(!B.classe||B.classe===CLASSE) B.classe=C.classe||CLASSE;
+    D.COMPETENCES.forEach(c=>{ if(!B.auto[c.id] && C.auto && C.auto[c.id]) B.auto[c.id]=C.auto[c.id]; });
+    D.MISSIONS.forEach(m=>{ const st=C.missions&&C.missions[m.id]; if(st&&st.bilan){ if(B.fait[m.id]==null) B.fait[m.id]=st.bilan.fait||""; if(B.comment[m.id]==null) B.comment[m.id]=st.bilan.comment||""; } }); }
+}
+function render(){
+  $("#importMsg").innerHTML = C ? `<div class="msg good">✅ Carnet importé${C.prenom?" — "+esc(C.prenom):""} : tes points, essais, aides, parcours et bilans de mission sont récupérés.</div>`
+    : `<div class="msg bad">⚠ Aucun carnet trouvé sur cet appareil. Ouvre ce rapport depuis le même appareil et le même navigateur que ton carnet (lien dans l’onglet « Mon bilan »).</div>`;
+  $("#bNom").value=B.nom; $("#bPrenom").value=B.prenom; $("#bClasse").value=B.classe||CLASSE;
+  $("#bDate").value=new Date().toLocaleDateString("fr-FR");
+  $("#bParcours").innerHTML = `<span class="chip E">🔴 Expert</span>`;
+  let h=`<tr><th>Mission</th><th>Statut</th><th>Ce que j’ai fait</th><th>Comment</th><th>Aide</th><th>Points</th></tr>`;
+  D.MISSIONS.forEach(m=>{ const st=C&&C.missions[m.id]; const s=statut(st);
+    h+=`<tr><td><b>${m.id}</b> ${esc(m.titre)}</td><td>${STAT[s][0]} ${STAT[s][1]}</td>
+    <td><textarea data-fait="${m.id}">${esc(B.fait[m.id]||"")}</textarea></td><td><textarea data-comment="${m.id}">${esc(B.comment[m.id]||"")}</textarea></td>
+    <td>${st?esc((st.bilan&&st.bilan.aide)||"—"):"—"}</td><td>${st&&st.att?fr(st.best)+"/10":"—"}</td></tr>`; });
+  const fn=C&&C.finale&&C.finale.note; h+=`<tr><td><b>MF</b> ${esc(D.FINALE.titre)}</td><td>${fn!=null?"✅ Notée":"❌ Pas notée"}</td><td colspan="3">Oral noté par le professeur</td><td>${fn!=null?fr(fn)+"/10":"—"}</td></tr>`;
+  $("#tMissions").innerHTML=h;
+  let k=`<tr><th>Compétence</th><th>Mon auto-positionnement</th><th>Positionnement proposé</th><th>Validation du prof</th></tr>`;
+  D.COMPETENCES.forEach(c=>{ const r=calcComp(c);
+    k+=`<tr><td><b>${esc(c.label)}</b><br><small>${r.det.map(esc).join(" · ")}</small></td>
+    <td><div class="smileys">${[["TI","😟 Pas encore"],["I","🙂 Un peu"],["S","😀 Bien"],["TS","🤩 Très bien"]].map(([v,l])=>`<label><input type="radio" name="auto_${c.id}" value="${v}" ${B.auto[c.id]===v?"checked":""}> ${l}</label>`).join("")}</div></td>
+    <td><span class="cpro ${r.code}" data-code="${c.id}">${r.code}</span><br><small>${r.note==null?"aucune donnée":fr(r.note)+"/20"}</small></td><td></td></tr>`; });
+  $("#tComp").innerHTML=k;
+  $("#bScore").innerHTML=`<p style="font-size:1.3rem">Note globale : <b data-note>${fr(note20())}/20</b> <small>(${fr(total())}/100 : 9 missions sur 10 + oral sur 10)</small></p>
+   <p style="font-size:.9rem">${nbDone()}/9 missions envoyées · oral : ${fn!=null?"noté":"pas encore noté"}. Une mission pas faite compte 0 dans la note globale (mais elle est exclue du calcul CPro).</p>`;
+}
+document.addEventListener("input",e=>{ const t=e.target; if(t.dataset.fait) B.fait[t.dataset.fait]=t.value; if(t.dataset.comment) B.comment[t.dataset.comment]=t.value; saveDraft(); });
+document.addEventListener("change",e=>{ const t=e.target; if(t.name&&t.name.startsWith("auto_")){ B.auto[t.name.slice(5)]=t.value; saveDraft(); } });
+
+/* ---------- bibliothèques PDF (CDN reconnu + source de secours) ---------- */
+function loadScript(urls){ return new Promise((ok,ko)=>{ let i=0; const next=()=>{ if(i>=urls.length) return ko(new Error("lib")); const s=document.createElement("script"); s.src=urls[i++]; s.onload=()=>ok(); s.onerror=()=>{ s.remove(); next(); }; document.head.appendChild(s); }; next(); }); }
+let libsReady=null;
+function libs(){ if(!libsReady) libsReady=loadScript(LIBS.jspdf).then(()=>loadScript(LIBS.autotable)); return libsReady; }
+
+/* ---------- PDF ---------- */
+function deacc(s){ return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,""); }
+function fileName(){ const n=deacc($("#bNom").value).toUpperCase().replace(/[^A-Z0-9-]/g,""), p=deacc($("#bPrenom").value).replace(/[^A-Za-z0-9-]/g,""), cl=deacc($("#bClasse").value||CLASSE).replace(/[^A-Za-z0-9-]/g,"");
+  return `${cl}_${n}_${p}_${SCENARIO}_${new Date().toISOString().slice(0,10)}.pdf`; }
+function safe(s){ // texte compatible avec les polices standard du PDF
+  return String(s??"").replace(/✅/g,"").replace(/🟠/g,"").replace(/❌/g,"").replace(/→/g,"->").replace(/ · /g," - ").replace(/[‑–—]/g,"-").replace(/≥/g,">=")
+   .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{2B00}-\u{2BFF}]/gu,"").replace(/\s+/g," ").trim(); }
+const COLORS={TI:[214,40,40],I:[247,127,0],S:[42,157,143],TS:[27,127,59],NE:[136,136,136]};
+async function buildPdf(){
+  if(!$("#bNom").value.trim()||!$("#bPrenom").value.trim()){ $("#sendMsg").innerHTML=`<div class="msg bad">Écris ton nom et ton prénom avant de générer le PDF.</div>`; return null; }
+  await libs(); const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:"mm",format:"a4"}); const W=210;
+  for(let x=0;x<W;x+=8){ doc.setFillColor(x%16?255:17,x%16?255:17,x%16?255:17); doc.rect(x,0,8,5,"F"); }
+  doc.setFillColor(17,17,17); doc.rect(0,5,W,24,"F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(15);
+  doc.text("MON RAPPORT DE FIN DE MISSION - MISSION STRIPER",10,14); doc.setFontSize(9); doc.setFont("helvetica","normal");
+  doc.text(safe(`${LYCEE} - Classe ${$("#bClasse").value} - ${D.META.bloc}`),10,20);
+  doc.text(safe(`Enseigne : ${D.META.enseigne} - Professeur : ${PROF} - ${new Date().toLocaleDateString("fr-FR")} ${new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}`),10,25);
+  doc.setFillColor(228,0,43); doc.rect(0,29,W,1.2,"F");
+  doc.setTextColor(17,17,17); doc.setFontSize(12); doc.setFont("helvetica","bold");
+  doc.text(safe(`Élève : ${$("#bNom").value.toUpperCase()} ${$("#bPrenom").value}  -  Parcours unique : Expert  -  NOTE GLOBALE : ${fr(note20())}/20`),10,37);
+  const rows=D.COMPETENCES.map(c=>{ const r=calcComp(c); return [safe(c.label), safe(r.det.join("\n")), r.note==null?"-":safe(`${fr(r.note)}/20`), r.code, B.auto[c.id]||"-", ""]; });
+  doc.autoTable({startY:41, head:[["Compétence (libellé du référentiel)","Missions liées (points)","Note /20","CPro","Auto-éval.","Validation du prof"]].map(r=>r.map(safe)), margin:{left:10,right:10},
+    body:rows, styles:{fontSize:8,cellPadding:1.6,valign:"middle"}, headStyles:{fillColor:[17,17,17]}, columnStyles:{0:{cellWidth:48},1:{cellWidth:42},2:{cellWidth:36},3:{cellWidth:14,halign:"center",fontStyle:"bold"},4:{cellWidth:16,halign:"center"},5:{cellWidth:28}},
+    didParseCell:(d)=>{ if(d.section==="body"&&d.column.index===3){ const col=COLORS[d.cell.raw]||COLORS.NE; d.cell.styles.fillColor=col; d.cell.styles.textColor=[255,255,255]; } } });
+  let y=doc.lastAutoTable.finalY+4; doc.setFontSize(7.5); doc.setFont("helvetica","normal");
+  const leg=doc.splitTextToSize(safe("Légende : TI = 0 à 9,5/20 - I = 10 à 13/20 - S = 13,5 à 15,5/20 - TS = 16 à 20/20 - NE = non évaluable - A (absent) et PA (pas applicable) : réservés au professeur. Règle : moyenne des points des missions liées (missions pas faites exclues) + note de l'oral pour les compétences évaluées à l'oral, x 2, arrondie au demi-point ; parcours unique, pas d'ajustement. Note globale = (9 missions /10 + oral /10) / 5."),190);
+  doc.text(leg,10,y); y+=leg.length*3.4;
+  const mrows=D.MISSIONS.map(m=>{ const st=C&&C.missions[m.id]; const s=statut(st); return [safe(m.id+" "+m.titre), STAT[s][1], st&&st.att?fr(st.best)+"/10":"0/10 (pas faite)", st&&st.att?"1/1":"0/1", safe((st&&st.bilan&&st.bilan.aide)||"-"), safe(m.fragment+" ("+frag(m.id)+")")]; });
+  const fn=C&&C.finale&&C.finale.note; mrows.push([safe("MF "+D.FINALE.titre), fn!=null?"Notée":"Pas notée", fn!=null?fr(fn)+"/10":"0/10 (pas notée)","oral","-","-"]);
+  doc.autoTable({startY:y+2, margin:{left:10,right:10}, head:[["Mission","Statut","Points","Envoi","Aide reçue","Fragment"]], body:mrows.map(r=>r.map(safe)), styles:{fontSize:8,cellPadding:1.4}, headStyles:{fillColor:[228,0,43]}});
+  y=doc.lastAutoTable.finalY+6; doc.setFont("helvetica","bold"); doc.setFontSize(12);
+  doc.text(safe(`NOTE GLOBALE : ${fr(note20())}/20  (${fr(total())}/100 : 9 missions sur 10 + oral sur 10)`),10,y);
+  const brows=D.MISSIONS.map(m=>[m.id, safe(B.fait[m.id]||"-"), safe(B.comment[m.id]||"-"), safe((C&&C.missions[m.id]&&C.missions[m.id].bilan&&C.missions[m.id].bilan.aide)||"-")]);
+  doc.autoTable({startY:y+4, margin:{left:10,right:10}, head:[["Mission","Ce que j'ai fait","Comment je m'y suis pris·e","Aide reçue"]], body:brows, styles:{fontSize:7.5,cellPadding:1.3}, headStyles:{fillColor:[17,17,17]}, columnStyles:{0:{cellWidth:14},3:{cellWidth:26}}});
+  const n=doc.getNumberOfPages(); for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFontSize(7); doc.setFont("helvetica","normal"); doc.setTextColor(90,90,90); doc.text(safe(`Mission Striper (scénario pédagogique, sans lien avec Foot Locker) - bilan v${VERSION} - page ${i}/${n}`),10,290); }
+  return doc;
+}
+async function doPdf(){ const doc=await buildPdf().catch(e=>{ $("#sendMsg").innerHTML=`<div class="msg bad">Impossible de charger l’outil PDF (connexion ?). Réessaie.</div>`; return null; }); if(!doc) return; doc.save(fileName()); $("#sendMsg").innerHTML=`<div class="msg good">📥 PDF créé : <b>${esc(fileName())}</b></div>`; }
+async function doSend(){
+  const doc=await buildPdf().catch(()=>null); if(!doc){ if(!$("#sendMsg").innerHTML) $("#sendMsg").innerHTML=`<div class="msg bad">PDF impossible à créer.</div>`; return; }
+  const name=fileName(), blob=doc.output("blob"); const linkOk=/^https:\/\/[^\s]+\/s\/[A-Za-z0-9]+/.test(LIEN_DEPOT);
+  if(linkOk){ try{ const u=new URL(LIEN_DEPOT); const token=u.pathname.split("/s/")[1].split("/")[0];
+      const base=u.origin+u.pathname.split("/index.php")[0].split("/s/")[0];
+      const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),9000);
+      const r=await fetch(base.replace(/\/$/,"")+"/public.php/webdav/"+encodeURIComponent(name),{method:"PUT",body:blob,signal:ctrl.signal,
+        headers:{"Authorization":"Basic "+btoa(token+":"),"X-Requested-With":"XMLHttpRequest","Content-Type":"application/pdf"}});
+      clearTimeout(to);
+      if(r.ok){ $("#sendMsg").innerHTML=`<div class="msg good">✅ Envoyé ! Ton fichier <b>${esc(name)}</b> est arrivé sur le Nuage de ton professeur.</div>`; return; }
+    }catch(e){} }
+  // repli automatique
+  doc.save(name);
+  if(linkOk) window.open(LIEN_DEPOT,"_blank","noopener");
+  $("#sendMsg").innerHTML= linkOk ? `<div class="msg info">📥 Ton PDF <b>${esc(name)}</b> est téléchargé et la page de dépôt s’est ouverte.<br>👉 <b>Glisse ton fichier ici puis clique sur Envoyer.</b><br>Si la page ne s’ouvre pas : <a href="${esc(LIEN_DEPOT)}" target="_blank" rel="noopener">ouvrir la page de dépôt</a>.</div>`
+    : `<div class="msg info">📥 Ton PDF <b>${esc(name)}</b> est téléchargé. Le lien de dépôt de la classe n’est pas encore renseigné : remets ton fichier à ton professeur comme il te l’indique.</div>`;
+}
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-act]"); if(!b) return; const a=b.dataset.act;
+  if(a==="pdf") doPdf(); if(a==="send") doSend(); if(a==="easy") document.body.classList.toggle("easy");
+  if(a==="clear" && confirm("Effacer tes réponses de ce rapport ? (ton carnet n’est pas effacé)")){ try{localStorage.removeItem(BILAN_KEY);}catch(e){} B={nom:"",prenom:"",classe:CLASSE,auto:{},fait:{},comment:{}}; loadAll(); render(); } });
+["#bNom","#bPrenom","#bClasse"].forEach(s=>$(s).addEventListener("input",saveDraft));
+$("#ver").textContent="Version "+VERSION+" du "+DATE_VERSION;
+loadAll(); render(); libs().catch(()=>{});
+window.__BILAN={calcComp,get C(){return C;},fileName,buildPdf,LIEN_DEPOT,note20};
+</script>
+</body>
+</html>
